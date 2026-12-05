@@ -1,0 +1,175 @@
+name: og
+on:
+  push:
+    paths: ['.github/workflows/og.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch originals
+        run: |
+          mkdir -p orig
+          while read -r p u; do
+            [ -z "$p" ] && continue
+            mkdir -p "orig/$(dirname "$p")"
+            curl -fsSL --retry 3 -o "orig/$p" "$u" && echo "ok $p" || echo "FAIL $p"
+          done <<'EOF'
+          after.jpg https://pomf2.lain.la/f/gblpri7w.jpg
+          clock-1.jpg https://pomf2.lain.la/f/hp2vcts4.jpg
+          clock-10.jpg https://pomf2.lain.la/f/mqyxr2h9.jpg
+          clock-11.jpg https://pomf2.lain.la/f/sj2kut86.jpg
+          clock-2.jpg https://pomf2.lain.la/f/lzegy875.jpg
+          clock-3.jpg https://pomf2.lain.la/f/7zyby19q.jpg
+          clock-4.jpg https://pomf2.lain.la/f/hlilglsm.jpg
+          clock-5.jpg https://pomf2.lain.la/f/4lkdvbni.jpg
+          clock-6.jpg https://pomf2.lain.la/f/k6zcoadg.jpg
+          clock-7.jpg https://pomf2.lain.la/f/n2rkt96r.jpg
+          clock-8.jpg https://pomf2.lain.la/f/6fod9j9m.jpg
+          clock-9.jpg https://pomf2.lain.la/f/unmzyfby.jpg
+          nasa.jpg https://pomf2.lain.la/f/kgiz2pok.jpg
+          s2/c01.jpg https://pomf2.lain.la/f/z9slfzen.jpg
+          s2/c02.jpg https://pomf2.lain.la/f/b0e8o9f8.jpg
+          s2/c03.jpg https://pomf2.lain.la/f/7gl95omn.jpg
+          s2/c04.jpg https://pomf2.lain.la/f/dejai9ij.jpg
+          s2/c05.jpg https://pomf2.lain.la/f/blmvrwqh.jpg
+          s2/c06.jpg https://pomf2.lain.la/f/eie75ujs.jpg
+          s2/c07.jpg https://pomf2.lain.la/f/qfzxqkrj.jpg
+          s2/c08.jpg https://pomf2.lain.la/f/aguat9ij.jpg
+          s2/c09.jpg https://pomf2.lain.la/f/jz501u4i.jpg
+          s2/c10.jpg https://pomf2.lain.la/f/bo2fqlaa.jpg
+          s2/c11.jpg https://pomf2.lain.la/f/huajnp9a.jpg
+          s2/c12.jpg https://pomf2.lain.la/f/oejd3r1k.jpg
+          s2/c13.jpg https://pomf2.lain.la/f/jyxdwbpb.jpg
+          s2/c14.jpg https://pomf2.lain.la/f/cylzytih.jpg
+          s2/c15.jpg https://pomf2.lain.la/f/ukbnum8t.jpg
+          s2/c16.jpg https://pomf2.lain.la/f/ibj96zb0.jpg
+          s2/c17.jpg https://pomf2.lain.la/f/pp400330.jpg
+          s2/c18.jpg https://pomf2.lain.la/f/wftlxkpd.jpg
+          s2/c19.jpg https://pomf2.lain.la/f/untm4gfz.jpg
+          s2/c20.jpg https://pomf2.lain.la/f/ijv9igk1.jpg
+          s2/c21.jpg https://pomf2.lain.la/f/c3a6b39t.jpg
+          s2/c23.jpg https://pomf2.lain.la/f/44eh7njm.jpg
+          s2/c26.jpg https://pomf2.lain.la/f/1yqf7uif.jpg
+          s2/c28.jpg https://pomf2.lain.la/f/en63at29.jpg
+          s2/c29.jpg https://pomf2.lain.la/f/6okm1vzi.jpg
+          s2/c31.jpg https://pomf2.lain.la/f/9q5y2vf1.jpg
+          s2/c32.jpg https://pomf2.lain.la/f/4nfwff7j.jpg
+          s2/c36.jpg https://pomf2.lain.la/f/xt229tz0.jpg
+          s2/c40.jpg https://pomf2.lain.la/f/corzq9wy.jpg
+          s2/c42.jpg https://pomf2.lain.la/f/yx85mn59.jpg
+          s2/c43.jpg https://pomf2.lain.la/f/l7uvcqp9.jpg
+          s2/c44.jpg https://pomf2.lain.la/f/ve1rpxdh.jpg
+          s2/c46.jpg https://pomf2.lain.la/f/569t87g2.jpg
+          s2/c47.jpg https://pomf2.lain.la/f/wbr3rps8.jpg
+          s2/c48.jpg https://pomf2.lain.la/f/zei49lkq.jpg
+          series/memo-1.jpg https://pomf2.lain.la/f/kg37tr61.jpg
+          series/memo-3.jpg https://pomf2.lain.la/f/wu5ok5wi.jpg
+          worlds-1.jpg https://pomf2.lain.la/f/gup0cke9.jpg
+          worlds-2.jpg https://pomf2.lain.la/f/jud996tb.jpg
+          worlds-3.jpg https://pomf2.lain.la/f/pbniqggy.jpg
+          worlds-4.jpg https://pomf2.lain.la/f/hahm0d0m.jpg
+          worlds-5.jpg https://pomf2.lain.la/f/2cmbm4sy.jpg
+          worlds-6.jpg https://pomf2.lain.la/f/377ukqk9.jpg
+          worlds-7.jpg https://pomf2.lain.la/f/kdaukqqs.jpg
+          EOF
+      - name: build og
+        run: |
+          mkdir -p og
+          while read -r id src; do
+            [ -z "$id" ] && continue
+            case "$src" in
+              http*) curl -fsSL --retry 3 -o /tmp/src.jpg "$src" || { echo "FAILSRC $id"; continue; } ;;
+              *) cp "$src" /tmp/src.jpg ;;
+            esac
+            convert /tmp/src.jpg -resize '1200x675^' -gravity center -extent 1200x675 -blur 0x25 -modulate 55,100,100 /tmp/bg.png
+            convert /tmp/src.jpg -resize x645 -bordercolor '#d4af37' -border 2 /tmp/fg.png
+            convert /tmp/bg.png /tmp/fg.png -gravity center -composite -quality 88 "og/$id.jpg" && echo "og $id" || echo "FAILOG $id"
+          done <<'EOF'
+          593349065235324630 https://injjthjpfjevnlrmezsg.supabase.co/storage/v1/object/public/stories/u/8effcbda-f7cc-47b3-982c-95957dd6d194/3f3306d7-104e-451f-b553-ffe4ed965c59.jpg
+          6580771538700195639 https://injjthjpfjevnlrmezsg.supabase.co/storage/v1/object/public/stories/u/e442f6e0-df11-4727-8e47-a7e20e864f12/17f969bd-673a-4528-b3dc-36cb446d6a74.jpg
+          3107757526207727477 https://injjthjpfjevnlrmezsg.supabase.co/storage/v1/object/public/stories/museum-covers/11-cover-36.jpg
+          3282424403424731481 https://injjthjpfjevnlrmezsg.supabase.co/storage/v1/object/public/stories/museum-covers/9-cover-34.jpg
+          5591908672626139348 https://injjthjpfjevnlrmezsg.supabase.co/storage/v1/object/public/stories/museum-covers/8-cover-30.jpg
+          3516682476185032837 https://injjthjpfjevnlrmezsg.supabase.co/storage/v1/object/public/stories/u/30f26ec7-9b77-4c1d-ab37-334325605eb9/334f5545-dcf6-435b-8aaa-c07e42ec6c4d.jpg
+          5699497001945051259 https://injjthjpfjevnlrmezsg.supabase.co/storage/v1/object/public/stories/u/30f26ec7-9b77-4c1d-ab37-334325605eb9/cover25-fixed.jpg
+          2017025658129598151 https://injjthjpfjevnlrmezsg.supabase.co/storage/v1/object/public/stories/u/30f26ec7-9b77-4c1d-ab37-334325605eb9/d4d7410a-5254-478a-a611-4039b096ef67.jpg
+          87943363181134114 https://injjthjpfjevnlrmezsg.supabase.co/storage/v1/object/public/stories/museum-covers/7-cover-23.jpg
+          3531176894124324572 https://injjthjpfjevnlrmezsg.supabase.co/storage/v1/object/public/stories/museum-covers/6-cover-22.jpg
+          3648173957498387850 https://injjthjpfjevnlrmezsg.supabase.co/storage/v1/object/public/stories/museum-covers/5-cover-21.jpg
+          5234209598726064615 https://injjthjpfjevnlrmezsg.supabase.co/storage/v1/object/public/stories/museum-covers/4-cover-19.jpg
+          5487949308564840164 https://injjthjpfjevnlrmezsg.supabase.co/storage/v1/object/public/stories/museum-covers/3-cover-18.jpg
+          5214078808242267352 https://injjthjpfjevnlrmezsg.supabase.co/storage/v1/object/public/stories/museum-covers/2-cover-8.jpg
+          4574889660762988373 https://injjthjpfjevnlrmezsg.supabase.co/storage/v1/object/public/stories/museum-covers/1-cover-7.jpg
+          7608865513785923385 orig/after.jpg
+          1169121649091624824 orig/nasa.jpg
+          8003008501245617453 orig/s2/c01.jpg
+          960899052016038785 orig/s2/c02.jpg
+          8181743182526975322 orig/s2/c03.jpg
+          2324236982516170816 orig/worlds-1.jpg
+          1851320102028632713 orig/worlds-2.jpg
+          8313172966971371321 orig/worlds-3.jpg
+          3489839325347233409 orig/worlds-4.jpg
+          5350163652521328369 orig/worlds-5.jpg
+          3701126280130176565 orig/worlds-6.jpg
+          1310939094172139197 orig/worlds-7.jpg
+          7058408774409382896 orig/s2/c04.jpg
+          8179765616040410474 orig/s2/c05.jpg
+          6092810731849561803 orig/s2/c06.jpg
+          5532830093008020434 orig/s2/c07.jpg
+          2526532164997347472 orig/s2/c08.jpg
+          8134126903277068759 orig/s2/c09.jpg
+          4656026135991322760 orig/s2/c10.jpg
+          1258148199192010445 orig/clock-1.jpg
+          4095404777301666980 orig/clock-2.jpg
+          82290964969055523 orig/clock-3.jpg
+          2141537407908503952 orig/clock-4.jpg
+          6572703267622244409 orig/clock-5.jpg
+          6213304258713174684 orig/clock-6.jpg
+          1164832212244625523 orig/clock-7.jpg
+          193402955153727477 orig/clock-8.jpg
+          4608857523910309131 orig/clock-9.jpg
+          488782053885071844 orig/clock-10.jpg
+          4727154508530181195 orig/clock-11.jpg
+          8653764347325532361 orig/s2/c11.jpg
+          935230180958094666 orig/s2/c12.jpg
+          3259292130868356296 orig/s2/c13.jpg
+          227562949757456509 orig/s2/c14.jpg
+          7718332520649190014 orig/s2/c15.jpg
+          6871561404242072034 orig/s2/c16.jpg
+          5063122758603645572 orig/s2/c17.jpg
+          6355527374193446787 orig/s2/c18.jpg
+          2418208405034983238 orig/s2/c19.jpg
+          1487206955257570004 orig/s2/c20.jpg
+          1843320496570700979 orig/s2/c21.jpg
+          2319941865804768436 orig/series/memo-3.jpg
+          3056072147007718168 orig/series/memo-1.jpg
+          475959802870953250 orig/s2/c23.jpg
+          1672860579422040076 orig/s2/c48.jpg
+          6147860662465397282 orig/s2/c26.jpg
+          5146561112937398694 orig/s2/c28.jpg
+          8291450849654957338 orig/s2/c29.jpg
+          6061065000548465666 orig/s2/c31.jpg
+          6064316043187742379 orig/s2/c32.jpg
+          2138131206283201404 orig/s2/c36.jpg
+          2974952186764088117 orig/s2/c40.jpg
+          6697847227951735194 orig/s2/c42.jpg
+          5753641754371709518 orig/s2/c43.jpg
+          3132337838060929677 orig/s2/c44.jpg
+          2108997838047635033 orig/s2/c46.jpg
+          2367004713869856593 orig/s2/c47.jpg
+          962486820190572929 orig/s2/c48.jpg
+          EOF
+      - name: commit
+        run: |
+          ls orig og | head -5
+          git config user.name bot
+          git config user.email bot@users.noreply.github.com
+          git add orig og
+          git commit -m "og 1200x675 + original covers" || echo nothing
+          git push
+          git tag -f v3
+          git push -f origin v3
